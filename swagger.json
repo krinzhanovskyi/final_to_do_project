@@ -1,8 +1,229 @@
+
 {
   "openapi": "3.0.0",
   "info": {
     "title": "Task API",
     "version": "1.0.0"
   },
-  "paths": {}
+  "servers": [
+    {
+      "url": "http://localhost:3000"
+    }
+  ],
+  "paths": {
+    "/login": {
+      "post": {
+        "tags": ["Authentication"],
+        "summary": "Anmelden",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["username", "password"],
+                "properties": {
+                  "username": { "type": "string" },
+                  "password": { "type": "string" }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": { "description": "Login erfolgreich" },
+          "401": { "description": "Ungültige Anmeldedaten" },
+          "500": { "description": "Session-Fehler" }
+        }
+      }
+    },
+    "/verify": {
+      "get": {
+        "tags": ["Authentication"],
+        "summary": "Session überprüfen",
+        "responses": {
+          "200": { "description": "Authentifiziert" },
+          "401": { "description": "Nicht authentifiziert" }
+        }
+      }
+    },
+    "/logout": {
+      "delete": {
+        "tags": ["Authentication"],
+        "summary": "Abmelden",
+        "responses": {
+          "204": { "description": "Logout erfolgreich" },
+          "500": { "description": "Logout fehlgeschlagen" }
+        }
+      }
+    },
+    "/tasks": {
+      "get": {
+        "tags": ["Tasks"],
+        "summary": "Alle Aufgaben abrufen",
+        "responses": {
+          "200": {
+            "description": "Liste aller Aufgaben",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Task"
+                  }
+                }
+              }
+            }
+          },
+          "401": { "description": "Nicht autorisiert" }
+        }
+      },
+      "post": {
+        "tags": ["Tasks"],
+        "summary": "Aufgabe erstellen",
+        "requestBody": {
+          "$ref": "#/components/requestBodies/TaskInput"
+        },
+        "responses": {
+          "201": {
+            "description": "Aufgabe erstellt",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Task"
+                }
+              }
+            }
+          },
+          "401": { "description": "Nicht autorisiert" },
+          "422": { "description": "Titel fehlt" }
+        }
+      }
+    },
+    "/tasks/{id}": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/TaskId"
+        }
+      ],
+      "get": {
+        "tags": ["Tasks"],
+        "summary": "Einzelne Aufgabe abrufen",
+        "responses": {
+          "200": {
+            "description": "Aufgabe gefunden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Task"
+                }
+              }
+            }
+          },
+          "401": { "description": "Nicht autorisiert" },
+          "404": { "description": "Aufgabe nicht gefunden" }
+        }
+      },
+      "put": {
+        "tags": ["Tasks"],
+        "summary": "Aufgabe aktualisieren",
+        "requestBody": {
+          "$ref": "#/components/requestBodies/TaskInput"
+        },
+        "responses": {
+          "200": {
+            "description": "Aufgabe aktualisiert",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Task"
+                }
+              }
+            }
+          },
+          "401": { "description": "Nicht autorisiert" },
+          "404": { "description": "Aufgabe nicht gefunden" },
+          "422": { "description": "Titel fehlt" }
+        }
+      },
+      "delete": {
+        "tags": ["Tasks"],
+        "summary": "Aufgabe löschen",
+        "responses": {
+          "204": { "description": "Aufgabe gelöscht" },
+          "401": { "description": "Nicht autorisiert" },
+          "404": { "description": "Aufgabe nicht gefunden" }
+        }
+      }
+    },
+    "/tasks/{id}/done": {
+      "post": {
+        "tags": ["Tasks"],
+        "summary": "Aufgabe abschliessen",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/TaskId"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Aufgabe abgeschlossen",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Task"
+                }
+              }
+            }
+          },
+          "401": { "description": "Nicht autorisiert" },
+          "404": { "description": "Aufgabe nicht gefunden" }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Task": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "string", "format": "uuid" },
+          "title": { "type": "string" },
+          "description": { "type": "string", "nullable": true },
+          "createdAt": { "type": "string", "format": "date-time" },
+          "dueDate": { "type": "string", "nullable": true },
+          "completedAt": { "type": "string", "nullable": true }
+        }
+      }
+    },
+    "parameters": {
+      "TaskId": {
+        "name": "id",
+        "in": "path",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "format": "uuid"
+        }
+      }
+    },
+    "requestBodies": {
+      "TaskInput": {
+        "required": true,
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "required": ["title"],
+              "properties": {
+                "title": { "type": "string" },
+                "description": { "type": "string" },
+                "dueDate": { "type": "string" }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
 }

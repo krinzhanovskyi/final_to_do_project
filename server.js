@@ -6,6 +6,9 @@ import taskRouter from './routers/taskRouter.js'
 import authRouter from './routers/authRouter.js'
 import { requiredAuth } from './middlewares/authMiddleware.js'
 
+import swaggerUi from 'swagger-ui-express'
+import fs from 'node:fs'
+
 const app = express()
 const port = 3000
 
@@ -25,6 +28,12 @@ app.use(
 
 app.use('/tasks', requiredAuth, taskRouter)
 app.use('/', authRouter)
+
+const swaggerDocument = JSON.parse(
+  fs.readFileSync(new URL('./swagger.json', import.meta.url), 'utf8')
+)
+
+app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(swaggerDocument))
 
 app.listen(port, () => {
   console.log(`Server started on port ${port}`)
