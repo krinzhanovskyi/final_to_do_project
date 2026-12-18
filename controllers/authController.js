@@ -1,11 +1,11 @@
 export function login(req, res) {
   const { username, password } = req.body ?? {};
 
-  console.log("Body username:", username);
-  console.log("ENV username:", process.env.USERNAME);
-  console.log("Password received:", password !== undefined);
-  console.log("ENV password loaded:", process.env.PASSWORD !== undefined);
-  console.log("Passwords match:", password === process.env.PASSWORD);
+  //console.log("Body username:", username);
+  //console.log("ENV username:", process.env.USERNAME);
+  //console.log("Password received:", password !== undefined);
+  //console.log("ENV password loaded:", process.env.PASSWORD !== undefined);
+  //console.log("Passwords match:", password === process.env.PASSWORD);
 
   if (
     !username ||
