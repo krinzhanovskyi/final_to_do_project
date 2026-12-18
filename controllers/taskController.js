@@ -1,6 +1,7 @@
 import { createTask } from "../models/taskModel.js";
+import { loadTasks, saveTasks } from "../models/taskStorage.js";
 
-const tasks = [];
+const tasks = loadTasks();
 
 export function getTasks(req, res) {
   res.status(200).json(tasks);
@@ -26,6 +27,7 @@ export function addTask(req, res) {
   const task = createTask(title, description, dueDate);
 
   tasks.push(task);
+  saveTasks(tasks);
 
   res.status(201).json(task);
 }
@@ -47,6 +49,8 @@ export function updateTask(req, res) {
   task.description = description ?? null;
   task.dueDate = dueDate ?? null;
 
+  saveTasks(tasks);
+
   res.status(200).json(task);
 }
 
@@ -58,6 +62,7 @@ export function deleteTask(req, res) {
   }
 
   tasks.splice(index, 1);
+  saveTasks(tasks);
 
   res.status(204).end();
 }
